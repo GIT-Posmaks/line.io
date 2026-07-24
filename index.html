@@ -1,0 +1,323 @@
+<!doctype html>
+<!-- Line.io build 20260724s -->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#f6f7fa">
+  <title>Line.io - Стань великим!</title>
+  <link rel="stylesheet" href="./assets/css/game.css?v=20260724s">
+  <script src="/sdk.js"></script>
+  <script type="module" src="./js/main.js?v=20260724s"></script>
+</head>
+<body>
+<main id="game" class="game" data-build="20260724s">
+  <canvas id="canvas"></canvas>
+
+  <div class="hud">
+    <div class="hud-item"><span>Счёт</span><strong id="score">0</strong></div>
+    <div class="hud-item"><span>Скорость</span><strong id="speed">1.00×</strong></div>
+    <div class="hud-item"><span>Рекорд</span><strong id="best">0</strong></div>
+    <div class="icon-chip shield-chip" id="shieldChip">◇</div>
+    <div class="icon-chip coin-hud-chip" aria-label="Баланс монет">● <span id="coins" data-coin-balance>0</span></div>
+  </div>
+
+  <div class="top-actions">
+    <button id="shopBtn" class="top-action-button" type="button">Магазин</button>
+    <div id="snakeSpeedControl" class="snake-speed-menu hidden">
+      <button id="snakeSpeedToggle" class="top-action-button snake-speed-toggle" type="button"
+        aria-haspopup="true" aria-expanded="false" aria-controls="snakeSpeedOptions">
+        <span id="snakeSpeedValue">2.4×</span>
+      </button>
+      <div id="snakeSpeedOptions" class="snake-speed-options hidden" role="group" aria-label="Скорость змейки">
+        <button type="button" data-snake-speed="2"><strong>2×</strong><small>5 опыта</small></button>
+        <button type="button" data-snake-speed="2.5"><strong>2.5×</strong><small>15 опыта</small></button>
+        <button type="button" data-snake-speed="3"><strong>3×</strong><small>30 опыта</small></button>
+      </div>
+    </div>
+    <button id="leadersBtn" class="top-action-button" type="button">Топ</button>
+    <button id="pauseBtn" class="top-action-button" type="button" aria-label="Пауза">Ⅱ</button>
+  </div>
+  <div id="mutationHud" class="mutation-hud" aria-live="polite"></div>
+  <div id="riftOverlay" class="rift-overlay hidden" aria-live="assertive">
+    <strong id="riftTitle"></strong>
+    <b id="riftTimer"></b>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <section id="startScreen" class="overlay">
+    <div class="start-corner-actions">
+      <button id="achievementsBtn" class="achievements-button" type="button" aria-label="Достижения">
+        <span aria-hidden="true">★</span><b id="achievementBadge" hidden>0</b>
+      </button>
+      <div id="languageSwitch" class="language-switch" role="group" aria-label="Язык / Language">
+        <button type="button" data-language="ru" aria-pressed="true">RU</button>
+        <button type="button" data-language="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <div class="menu">
+      <div class="logo"><i></i><i></i><i></i></div>
+      <h1>Line.io — Стань великим!</h1>
+      <p>Не врезайтесь в стены и собственный след. Скорость постоянно растёт.</p>
+      <div class="menu-balance" aria-label="Баланс монет"><span>Баланс</span><strong>● <b data-coin-balance>0</b></strong></div>
+      <div class="play-actions">
+        <button id="startLeadersBtn" class="weekly-leaders-btn" type="button"
+          aria-label="Попади в топ-3 и получай игровые монеты каждую неделю!">
+          <span class="weekly-trophy-icon" aria-hidden="true">🏆</span>
+        </button>
+        <button id="playBtn" class="primary">Играть</button>
+        <button id="x2PlayBtn" class="boost-play" type="button">
+          <span>x2</span>
+          <i class="gold-particles" aria-hidden="true"><b></b><b></b><b></b></i>
+        </button>
+      </div>
+      <div class="start-actions">
+        <button id="startShopBtn" class="start-action" type="button">
+          <span class="start-action-icon">◉</span>
+          <span class="start-action-copy"><strong>Магазин</strong><span>Скины за монеты и достижения</span></span>
+        </button>
+        <button id="startUpgradesBtn" class="start-action" type="button">
+          <span class="start-action-icon">✦</span>
+          <span class="start-action-copy"><strong>Улучшения</strong><span>Уровни за монеты и полезные бонусы</span></span>
+        </button>
+      </div>
+      <small class="controls-hint">WASD · стрелки · свайпы</small>
+    </div>
+    <button id="weeklyTimerButton" class="weekly-timer-button" type="button"
+      aria-label="Открыть еженедельный турнир">
+      <span>Турнир закончится через:</span>
+      <b data-weekly-timer="compact">—</b>
+    </button>
+  </section>
+
+  <section id="modeSelectPanel" class="panel-overlay hidden">
+    <div class="sheet mode-sheet">
+      <div class="sheet-head"><h2>Выберите режим</h2><button id="modeMenuClose" type="button" aria-label="Закрыть">×</button></div>
+      <div class="sheet-body">
+        <div class="mode-grid">
+          <button class="mode-button mode-button-mutations" type="button" data-play-mode="mutations">
+            <span class="mode-stars" aria-hidden="true">✦ ✧ ★</span>
+            <strong>Мутации</strong>
+            <p>Основной режим: Разломы, выбор мутаций и многое другое вы найдете именно тут!</p>
+          </button>
+          <button class="mode-button mode-button-classic" type="button" data-play-mode="classic">
+            <strong>Классический режим</strong>
+            <p>Базовая игра без каких-либо дополнений.</p>
+          </button>
+          <button class="mode-button mode-button-snake" type="button" data-play-mode="snake">
+            <span class="mode-apples" aria-hidden="true"><i></i><i></i><i></i></span>
+            <strong>Змейка</strong>
+            <p>Вы правильно поняли: ЭТО ТА САМАЯ ЗМЕЙКА!!! И добавить нечего.</p>
+          </button>
+          <button class="mode-button mode-button-soon" type="button" disabled>
+            <strong>Скоро</strong>
+            <p>Ваш интерес к этой игре - прямой призыв к действию.</p>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mutationPanel" class="panel-overlay mutation-overlay hidden">
+    <div class="mutation-sheet">
+      <span class="mutation-kicker">Звёздный разлом пройден</span>
+      <h2>Выберите мутацию</h2>
+      <p>Она действует до конца этого забега. Повторений не будет.</p>
+      <div id="mutationChoices" class="mutation-choices"></div>
+    </div>
+  </section>
+
+  <section id="achievementsPanel" class="panel-overlay hidden">
+    <div class="sheet achievements-sheet">
+      <div class="sheet-head"><h2>Достижения</h2><button data-close="achievementsPanel">×</button></div>
+      <div class="sheet-body">
+        <div class="achievement-tabs">
+          <button class="active" data-achievement-tab="all">Все</button>
+          <button data-achievement-tab="rifts">Разломы</button>
+          <button data-achievement-tab="mutations">Мутации</button>
+          <button data-achievement-tab="modes">Режимы</button>
+          <button data-achievement-tab="skins">Скины</button>
+        </div>
+        <div id="achievementGrid" class="achievement-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="deathScreen" class="overlay hidden">
+    <div class="menu">
+      <div class="death-mark">×</div>
+      <h1>Столкновение</h1>
+      <p id="deathText">Очки и скорость сохранятся после возрождения.</p>
+      <div class="death-stats">
+        <div><span>Счёт</span><strong id="deathScore">0</strong></div>
+        <div><span>Скорость</span><strong id="deathSpeed">1.00×</strong></div>
+      </div>
+      <div class="death-actions">
+        <button id="reviveBtn" class="revive">Возродиться</button>
+        <span id="reviveNote" class="revive-note"></span>
+        <button id="finishBtn" class="secondary">Закончить забег</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="pauseScreen" class="overlay pause-overlay hidden" aria-modal="true" role="dialog" aria-labelledby="pauseTitle">
+    <div class="pause-card">
+      <h2 id="pauseTitle">Пауза</h2>
+      <p>Забег приостановлен.</p>
+      <div class="pause-actions">
+        <button id="resumeRunBtn" type="button">Возобновить</button>
+        <button id="restartRunBtn" type="button">Начать заново</button>
+        <button id="exitRunBtn" type="button">Выход</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="snakeVictoryScreen" class="overlay hidden">
+    <div class="menu snake-victory-menu">
+      <div class="snake-victory-mark" aria-hidden="true">∞</div>
+      <h1>Ты это прошел???</h1>
+      <p>Я не думал, что хоть кто-то это сделает. Ты просто безумен и я рад, что такой профессионал, как ты - выбрал именно мою игру. Вот тебе презент от меня!</p>
+      <button id="snakeVictoryRewardBtn" class="boost-play snake-victory-reward" type="button">
+        <span>Получить 1000 монет.</span>
+        <i class="gold-particles" aria-hidden="true"><b></b><b></b><b></b></i>
+      </button>
+    </div>
+  </section>
+
+  <section id="shopPanel" class="panel-overlay hidden">
+    <div class="sheet">
+      <div class="sheet-head"><h2>Магазин скинов</h2><button data-close="shopPanel">×</button></div>
+      <div class="sheet-body">
+        <div class="balance-row">
+          <span class="balance" aria-label="Баланс монет">● <span id="shopCoins" data-coin-balance>0</span> монет</span>
+          <span class="selected-label">Выбран: <b id="selectedSkinName">Синий</b></span>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-skin-tab="solid">Цветные</button>
+          <button class="tab" data-skin-tab="gradient">Градиентные</button>
+        </div>
+        <div id="skinGrid" class="skin-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="upgradePanel" class="panel-overlay hidden">
+    <div class="sheet upgrades-sheet">
+      <div class="sheet-head"><h2>Улучшения</h2><button data-close="upgradePanel">×</button></div>
+      <div class="sheet-body">
+        <div class="upgrade-grid">
+          <div class="section-heading-row section-heading-first">
+            <h3 class="section-title section-title-first">Прокачка за монеты</h3>
+            <span class="balance compact-balance" aria-label="Баланс монет">● <span data-coin-balance>0</span></span>
+          </div>
+          <div id="levelUpgrades" class="level-grid"></div>
+          <button id="resetSkillsBtn" class="reset-skills" type="button">
+            <strong>Сбросить навыки</strong>
+            <b id="resetSkillsRefund">Возврат: 0 монет</b>
+            <span>Все вложенные монеты вернутся за вычетом комиссии 10 монет.</span>
+          </button>
+
+          <h3 class="section-title">Монеты за рекламу</h3>
+          <article class="rewarded-coins-card">
+            <div class="rewarded-coins-head">
+              <div class="upgrade-icon">▶</div>
+              <div class="upgrade-copy">
+                <strong>10 монет за просмотр</strong>
+                <p>Посмотрите 4 рекламы и получите ещё 100 монет. После бонуса раздел закрывается на 24 часа.</p>
+              </div>
+            </div>
+            <div class="rewarded-progress-row">
+              <span>Прогресс</span>
+              <b id="rewardedCoinsProgressText">0 / 4</b>
+            </div>
+            <div class="rewarded-progress" role="progressbar" aria-label="Просмотрено реклам" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+              <i id="rewardedCoinsProgressBar"></i>
+            </div>
+            <button id="rewardedCoinsBtn" class="buy-wide rewarded-coins-button" type="button">Смотреть рекламу · +10 ●</button>
+            <span id="rewardedCoinsStatus" class="rewarded-coins-status"></span>
+          </article>
+
+          <h3 class="section-title">Купить монеты</h3>
+          <div id="coinPacks" class="coin-packs"></div>
+
+          <h3 class="section-title">Другие улучшения</h3>
+          <article class="upgrade-card">
+            <div class="upgrade-icon">⊘</div>
+            <div class="upgrade-copy">
+              <strong>Отключить рекламу</strong>
+              <p>Убирает обычные полноэкранные показы. Добровольная реклама за награды остаётся.</p>
+            </div>
+            <button id="noAdsBtn" class="upgrade-buy" type="button">—</button>
+          </article>
+
+          <article class="upgrade-card">
+            <div class="upgrade-icon">◷</div>
+            <div class="upgrade-copy">
+              <strong>Замедление ×2</strong>
+              <p>В два раза повышает частоту появления голубых сфер.</p>
+            </div>
+            <button id="slowBoostBtn" class="upgrade-buy" type="button">—</button>
+          </article>
+
+          <article class="upgrade-card">
+            <div class="upgrade-icon">＋</div>
+            <div class="upgrade-copy">
+              <strong>Больше возрождений</strong>
+              <p>Каждый уровень добавляет ещё две попытки на один забег.</p>
+            </div>
+            <span class="upgrade-level">Уровень <b id="reviveLevelLabel">0</b></span>
+            <div class="revive-config">
+              <div class="counter">
+                <button id="upgradeMinus">−</button>
+                <strong id="upgradeCount">1 × +2</strong>
+                <button id="upgradePlus">+</button>
+              </div>
+              <button id="buyReviveUpgrade" class="buy-wide">—</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="leadersPanel" class="panel-overlay hidden">
+    <div class="sheet leaders-sheet">
+      <div class="sheet-head"><h2>Таблица лидеров</h2><button data-close="leadersPanel">×</button></div>
+      <div id="leadersBody" class="sheet-body"><div class="muted">Загрузка…</div></div>
+    </div>
+  </section>
+
+  <section id="coinsNeededPanel" class="panel-overlay hidden">
+    <div class="modal-card">
+      <h2>Не хватает монет</h2>
+      <p id="coinsNeededText">Для покупки нужно больше монет.</p>
+      <div class="modal-balance" aria-label="Баланс монет"><span>Баланс</span><strong>● <b data-coin-balance>0</b></strong></div>
+      <div class="modal-actions">
+        <button id="coinsNeededBack" class="modal-back" type="button">Назад</button>
+        <button id="coinsNeededBuy" class="modal-buy" type="button">Купить монеты</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="resetSkillsPanel" class="panel-overlay hidden">
+    <div class="modal-card">
+      <h2>Сброс навыков</h2>
+      <p>Вы точно хотите сбросить все навыки?</p>
+      <p id="resetSkillsDetails" class="reset-details"></p>
+      <div class="modal-actions">
+        <button id="resetSkillsCancel" class="modal-back" type="button">Отмена</button>
+        <button id="resetSkillsConfirm" class="modal-buy" type="button">Сбросить</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<aside id="achievementToast" class="achievement-toast" aria-live="polite">
+  <div class="achievement-icon">✦</div>
+  <div class="achievement-copy">
+    <strong id="achievementTitle">Достижение</strong>
+    <span id="achievementText"></span>
+  </div>
+</aside>
+</body>
+</html>
